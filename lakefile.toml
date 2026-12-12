@@ -1,6 +1,11 @@
 name = "lean-brazilian-criminal-code"
 version = "0.1.0"
+testDriver = "cases"
 defaultTargets = ["BrPenal"]
 
 [[lean_lib]]
 name = "BrPenal"
+
+[[lean_exe]]
+name = "cases"
+root = "BrPenal.Run"

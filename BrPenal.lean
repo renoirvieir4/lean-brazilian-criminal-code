@@ -13,3 +13,4 @@ import BrPenal.Figures
 import BrPenal.Logic
 import BrPenal.Rules
 import BrPenal.Index
+import BrPenal.Cases

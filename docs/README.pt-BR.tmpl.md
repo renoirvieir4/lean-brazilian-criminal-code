@@ -19,6 +19,25 @@ Este é o segundo projeto do gênero para o direito brasileiro, depois do
 
 *Read in English: [README.md](README.md).*
 
+## Regras executáveis e raciocínio em Lean
+
+Examine a proposta de acordo de não persecução penal, a substituição da pena, o saldo na conversão
+ou um prazo de prescrição. O exemplo aplica o saldo mínimo de 30 dias após o desconto do tempo cumprido.
+
+```sh
+lake exe cases '{"balance":{"imposedDays":360,"servedDays":340}}'
+lake exe cases
+lake test
+```
+
+O primeiro comando avalia um caso. O segundo mostra entradas e saídas para cada consulta. O terceiro
+verifica os [exemplos de teste](BrPenal/Cases/Tests.lean). O modelo distingue fato ausente (`missing`),
+juízo pendente (`review`) e condição não satisfeita (`blocked`). A interpretação e os fatos cabem ao leitor.
+
+O [guia de casos](CASES.md) relaciona o código às rotas do [Lean Law Map](https://lszoszk.github.io/lean-law-map/).
+Além da estrutura (A), há funções com provas para todas as entradas (B), regras com exceções (C)
+e provas de lógica deôntica sobre dever, permissão e proibição (D).
+
 ## Inconsistências encontradas na lei
 
 **{{faultsLaw}} inconsistências na própria lei**, cada uma conferida com o texto como promulgado (o Código como publicado
@@ -320,10 +339,11 @@ de 1940, as Leis 8.137 e 1.521) e as leis de alteração no site da Presidência
   7º") é conferido nas duas pontas.
 - **Leituras são leituras.** Um defeito achado por leitura é listado quando dois leitores concordam; o núcleo prova que
   as palavras estão lá, não que os leitores têm razão. O mesmo vale para as normas tipadas.
-- **Penas.** Uma linha com várias faixas (uma por caso, "se o documento é público ... se o documento é particular")
+- **Tabelas de penas.** Uma linha com várias faixas (uma por caso, "se o documento é público ... se o documento é particular")
   guarda todas, e as consequências usam o maior máximo e o menor mínimo entre elas; cada linha tem um modo de multa; uma
   pena fixada por remissão a outra ("a cominada à falsificação") não é calculada. As consequências usam só a pena
-  cominada: o acordo de não persecução e a preventiva têm condições que a faixa não mostra (sem violência; crime doloso).
+  cominada. Nos modelos de casos, a prescrição exige a escolha da faixa aplicável e o acordo de não persecução
+  exige fatos adicionais.
 - **Decisões judiciais foram curadas, não levantadas.** Uma está registrada (ADI 4.911). Decisões que dão a um
   dispositivo interpretação conforme sem derrubá-lo não são defeitos.
 - **Compilação, não o DOU.** O corpus é o texto compilado; os textos do DOU serviram para conferir as origens.

@@ -19,6 +19,25 @@ This is the second project of its kind for Brazilian law, after
 
 *Leia em português: [README.pt-BR.md](README.pt-BR.md).*
 
+## Executable rules and reasoning in Lean
+
+Check a proposed non-prosecution agreement, substitution of a custodial sentence, the balance on
+conversion or a prescription period. The example applies the 30-day floor after credit for time served.
+
+```sh
+lake exe cases '{"balance":{"imposedDays":360,"servedDays":340}}'
+lake exe cases
+lake test
+```
+
+The first command evaluates one case. The second prints sample inputs and outputs for every query.
+The third checks the [regression examples](BrPenal/Cases/Tests.lean). Results distinguish missing evidence,
+judgments reserved for a reader and a rule blocked by a fact or exception.
+
+The [case guide](CASES.md) maps the code to the [Lean Law Map](https://lszoszk.github.io/lean-law-map/).
+Alongside the structural checks (A) it covers executable rules with all-input proofs (B), defeasible
+reasoning (C) and proofs about the logic of duty, permission and prohibition (D).
+
 ## Inconsistencies found in the law
 
 **{{faultsLaw}} inconsistencies in the law itself**, each checked against the text as enacted (the Code as published in
@@ -312,11 +331,12 @@ of 1940, Leis 8.137 and 1.521), and the amending laws on the Presidency's site (
   7º") is checked at its two ends.
 - **Readings are readings.** A fault found by reading is listed when two readers agree; the kernel proves its words are
   there, not that the readers are right. The same holds for the typed rules.
-- **Penalties.** A line with several ranges (one per case, "se o documento é público ... se o documento é particular")
+- **Penalty tables.** A line with several ranges (one per case, "se o documento é público ... se o documento é particular")
   keeps them all, and the consequences use the highest maximum and the lowest minimum among them; a line has one fine
   mode; a penalty set by reference to another ("a cominada à falsificação") is not computed. The consequences use
   the statutory range only: the non-prosecution agreement and preventive detention have conditions the range does not
-  show (no violence; an intentional crime).
+  show (no violence; an intentional crime). The separate case models ask for the applicable range for
+  prescription and additional facts for a non-prosecution agreement.
 - **Court holdings are curated, not surveyed.** One is recorded (ADI 4.911). Decisions that read a provision in
   conformity with the Constitution without striking it are not faults.
 - **Compilation, not the DOU.** The corpus is the compiled text; the DOU texts were used to check origins.

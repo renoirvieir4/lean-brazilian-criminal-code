@@ -17,7 +17,9 @@ python3 -I tools/audit_units.py > /dev/null
 # the text index and the search page
 python3 -I tools/index.py
 # proofs
-lake build BrPenal 2>&1 | grep -v '^trace' | tail -3
+lake build BrPenal
+lake test
+lake env lean examples/Cases.lean
 python3 -I tools/no_sorry.py
 lake env lean tools/axioms.lean
 # reports in the form of Lexifina's, and the READMEs (every number from results/)
