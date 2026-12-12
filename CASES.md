@@ -16,10 +16,58 @@ or use `lake exe cases -` to read a single object from standard input. Include t
 in the example. Supply `null` for an unknown optional fact. A judgment is `"affirmed"`,
 `"denied"` or `"pending"`. Invalid requests exit with a nonzero status.
 
+## Constitutional priority
+
+The build pins the [Federal Constitution](https://github.com/renoirvieir4/lean-brazilian-federal-constitution/tree/8202a3672b2017774ac4038d6dd2b5041c910c38) and checks
+[compatibility proofs](BrPenal/Compatibility.lean). The local `audit` query checks consistency
+within the code. Use `compatibility` to compare actual citations across the two levels.
+
+```sh
+lake exe cases '{"compatibility":{"constitution":[{"label":"CF:5","path":"XL","index":0,"trigger":"affirmed","exception":"denied"}],"code":[{"label":"CP:1","path":"","index":0,"trigger":"affirmed","exception":"denied"}]}}'
+lake exe cases '{"review":{"label":"CP:181","path":"II"}}'
+```
+
+The example concerns applying a newly created offense to earlier conduct. CF 5 XL
+and CP 1 both prohibit it on the stated premises. The second command shows the ruling
+on the caput and the separate reading on inciso II.
+
+Select only rules on the same actor, act, time and context. Use each project's `catalog`
+to choose indices. The [constitutional procedure](https://github.com/renoirvieir4/lean-brazilian-federal-constitution/blob/8202a3672b2017774ac4038d6dd2b5041c910c38/BrConst/Compatibility.lean) checks
+the higher rules first. Only resolved, active rules on both sides can yield `compatible`.
+A direct conflict yields `displaced` and preserves only the constitutional forces.
+A missing or internally inconsistent layer gives no approval. The result concerns the
+supplied comparison. It cannot establish constitutionality of an entire provision.
+
+`review` looks up matching [findings](https://github.com/renoirvieir4/lean-brazilian-federal-constitution/blob/8202a3672b2017774ac4038d6dd2b5041c910c38/CROSSCHECK.md) even for units with no deontic
+entry. It includes findings on the caput and ancestor paths. `ruling` identifies a
+court case when present. The build checks all 12 recorded code quotations. A match
+prevents automatic approval while the scope of the finding remains for human review.
+
+[Legality](BrPenal/Cases/Legality.lean) checks the age bar, prior criminal definition and
+penalty, subsequent decriminalization and any requested retroactive application. A passing
+screen leaves other questions of liability open. The [proofs](BrPenal/Compatibility.lean)
+relate this screen to CF 5 XXXIX and XL and 228 and check the age bar separately for
+`agreement`, `substitution` and `prescription`. Provide `ageAtOffense` in completed years.
+Use `null` when unknown. The last three queries handle their own stated conditions and
+assume the applicable law has been identified.
+
+For prescription also supply `scope` at the top level inside `prescription`.
+Use `ordinary` only after excluding both CF 5 XLII and XLIV. Either `art5XLII` or
+`art5XLIV` blocks a period. Use `pending` to return the classification for review.
+The caller supplies this assessment. `period_iff` proves that a result in months requires
+both an adult at the time of the offense and ordinary scope. The Lean helpers `lookup`,
+`months` and `calculate` provide intermediate arithmetic.
+
+```sh
+lake exe cases '{"legality":{"ageAtOffense":18,"priorDefinition":true,"priorPenalty":true,"decriminalized":false,"retroactive":true,"beneficial":"denied"}}'
+lake exe cases '{"prescription":{"citation":{"label":"L9613:1","path":"pena","rangeIndex":null},"facts":{"ageAtOffense":20,"over70AtSentence":null,"sexualViolenceAgainstWoman":false},"scope":"ordinary"}}'
+```
+
 ## What runs
 
 | Query | Inputs and scope | Checked property |
 |---|---|---|
+| [legality](BrPenal/Cases/Legality.lean) | CP 1, 2 and 27. Supply age, prior law, decriminalization, retroactivity and any benefit. | `legality_iff` states the modeled constitutional requirements plus the bar on decriminalized conduct. |
 | [agreement](BrPenal/Cases/Agreement.lean) | CPP 28-A, caput and §§ 1–2. Supply the minimum after case-specific adjustments. | `propose_iff` characterizes permission to propose. `history_iff` isolates the exception for insignificant prior offenses. `recent_benefit_blocks` covers any other inputs. |
 | [substitution](BrPenal/Cases/Substitution.lean) | CP 44 I–III and §§ 2–3. Supply the actual imposed term and the relevant assessments. | `offense_iff`, `history_iff` and `fine_alone_iff` describe the available forms under this article in isolation. |
 | [balance](BrPenal/Cases/Substitution.lean) | CP 44 § 4. Assume an established unjustified breach and conversion. | `credit_floor_iff` characterizes the 30-day floor. `credit_monotone` proves that serving more time never increases the balance. |
@@ -92,14 +140,15 @@ This table describes the local code. The atlas maintains its own classifications
 |---|---|
 | A · Structural references | The existing [kernel](BrPenal/Kernel/) checks the source structure. The case models reuse the pinned texts and checked quantities. |
 | B · Executable rules | [Typed functions](BrPenal/Cases/) compute bounded outcomes. Their named theorems quantify over inputs. [Regression cases](BrPenal/Cases/Tests.lean) check examples and boundaries. |
-| C · Reasoning | [Reasoning.lean](BrPenal/Reasoning.lean) implements conditions, alternatives and exceptions. `blocked_dominates`, `Catalog.evaluate_iff`, `audit_ok` and `audit_conflict` specify the decision procedure. |
-| D · Logic metatheory | [Deontic.lean](BrPenal/Deontic.lean) proves distribution (K), characterizes seriality by axiom D and gives a two-world counterexample to permission implying duty. |
+| C · Reasoning | [Reasoning.lean](BrPenal/Reasoning.lean) re-exports the checks for conditions, alternatives and exceptions. `blocked_dominates`, `Catalog.evaluate_iff`, `audit_ok` and `audit_conflict` specify the decision procedure. |
+| D · Logic metatheory | [Deontic.lean](BrPenal/Deontic.lean) re-exports the proofs of distribution (K), seriality via axiom D and a two-world counterexample to permission implying duty. |
 
 In the semantics, duty requires an act in every ideal alternative, permission in at least
 one, and prohibition in none. Seriality means each world has at least one ideal alternative.
 `consistent_iff` proves that the Boolean test accepts exactly the finite lists on one act
 that have a model on a serial frame. This theorem is independent of the statute.
 
-The reasoning modules live under the project's own namespace so each repository builds
-with its existing dependencies. Run `lake env lean tools/axioms.lean` to inspect proof
+The project re-exports [reasoning](https://github.com/renoirvieir4/lean-brazilian-federal-constitution/blob/8202a3672b2017774ac4038d6dd2b5041c910c38/BrConst/Reasoning.lean) and
+[deontic logic](https://github.com/renoirvieir4/lean-brazilian-federal-constitution/blob/8202a3672b2017774ac4038d6dd2b5041c910c38/BrConst/Deontic.lean) from the same pinned revision.
+Run `lake env lean tools/axioms.lean` to inspect proof
 dependencies. The existing fault reports retain their original evidence labels.

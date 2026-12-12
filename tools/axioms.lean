@@ -105,3 +105,11 @@ import BrPenal
 #print axioms BrPenal.Cases.Substitution.fine_alone_iff
 #print axioms BrPenal.Cases.Substitution.credit_floor_iff
 #print axioms BrPenal.Cases.Substitution.credit_monotone
+#print axioms BrPenal.Compatibility.compatible_clear
+#print axioms BrPenal.Compatibility.review_sources
+#print axioms BrPenal.Cases.Legality.quotes
+#print axioms BrPenal.Cases.Legality.age_iff
+#print axioms BrPenal.Compatibility.legality_iff
+#print axioms BrPenal.Compatibility.agreement_adult
+#print axioms BrPenal.Compatibility.substitution_adult
+#print axioms BrPenal.Compatibility.period_iff

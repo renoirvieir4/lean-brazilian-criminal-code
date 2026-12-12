@@ -1,5 +1,4 @@
-import BrPenal.Cases.Source
-import BrPenal.Reasoning
+import BrPenal.Cases.Legality
 import BrPenal.Penalties
 
 /-!
@@ -31,7 +30,7 @@ structure Facts where
 
 inductive Reason where
   | citation | penaltyByReference | selectRange | rangeIndex
-  | offenseAge | sentenceAge | exception115
+  | offenseAge | sentenceAge | exception115 | imprescriptible | scope
   deriving Repr, DecidableEq
 
 def baseYears (s : Sanction) (idx : Option Nat) : Result Reason Nat :=
@@ -60,9 +59,25 @@ def months (years : Nat) (c : Facts) : Result Reason Nat :=
   | .missing r => .missing r
   | .review r => .review r
 
-def period (src : Citation) (c : Facts) : Result Reason Nat :=
+/-- Range arithmetic only. Use `period` to check a case. -/
+def calculate (src : Citation) (c : Facts) : Result Reason Nat :=
   match lookup src with
   | .ok years => months years c
+  | .blocked r => .blocked r
+  | .missing r => .missing r
+  | .review r => .review r
+
+def scopeCheck : BrConst.Guarantees.PrescriptionScope → Check Reason
+  | .ordinary => .ok ()
+  | .art5XLII | .art5XLIV => .blocked .imprescriptible
+  | .pending => .review .scope
+
+/-- CF 5 XLII and XLIV, 228. Resolve constitutional bars before returning
+any period, even if the selected penalty has a single computable range. -/
+def period (src : Citation) (c : Facts) (scope : BrConst.Guarantees.PrescriptionScope) :
+    Result Reason Nat :=
+  match both (Legality.age .offenseAge c.ageAtOffense) (scopeCheck scope) with
+  | .ok _ => calculate src c
   | .blocked r => .blocked r
   | .missing r => .missing r
   | .review r => .review r

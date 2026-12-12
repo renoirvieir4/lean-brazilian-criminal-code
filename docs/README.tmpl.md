@@ -19,6 +19,12 @@ This is the second project of its kind for Brazilian law, after
 
 *Leia em português: [README.pt-BR.md](README.pt-BR.md).*
 
+**The [Federal Constitution](https://github.com/renoirvieir4/lean-brazilian-federal-constitution) governs this model.**
+The project imports a pinned revision. Each build checks [compatibility proofs](BrPenal/Compatibility.lean)
+for criminal legality, retroactivity, age and the limits on prescription.
+Use [`compatibility` and `review`](CASES.md) to compare citations and inspect the 12 recorded findings.
+The constitutional rule prevails in a direct conflict on the same issue. The proofs cover the modeled rules.
+
 ## Executable rules and reasoning in Lean
 
 Check a proposed non-prosecution agreement, substitution of a custodial sentence, the balance on
@@ -173,7 +179,7 @@ origin, and a corpus anyone can search and build on.
 
 ## How to use it
 
-Build (Lean 4.23, no Mathlib; about half a minute):
+Build (Lean 4.23, no Mathlib):
 
 ```sh
 lake build BrPenal
@@ -314,7 +320,7 @@ sh tools/build-all.sh     # parse, resolve, generate, build, check for sorry, pr
 
 No proof uses `sorry`, `admit` or `native_decide` (`tools/no_sorry.py`); `tools/axioms.lean` prints the axioms of every
 headline theorem: the kernel checks (`decide +kernel`) use none or only `propext`, the arithmetic proofs (`omega`) Lean's
-standard `propext`, `Quot.sound` and `Classical.choice`. A clean build takes about half a minute and 3.3 GB. The readings
+standard `propext`, `Quot.sound` and `Classical.choice`. The readings
 are not re-run by the build: their outputs are data (`review/`). Step by step: [REPRODUCE.md](REPRODUCE.md).
 
 ## Sources

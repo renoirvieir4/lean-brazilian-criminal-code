@@ -19,6 +19,13 @@ Este é o segundo projeto do gênero para o direito brasileiro, depois do
 
 *Read in English: [README.md](README.md).*
 
+**A [Constituição Federal](https://github.com/renoirvieir4/lean-brazilian-federal-constitution) rege o modelo.**
+O projeto importa uma revisão fixa da Constituição. O Lean verifica, em cada compilação,
+[provas de compatibilidade](BrPenal/Compatibility.lean) sobre a legalidade penal, a retroatividade, a idade e os limites da prescrição.
+Use [`compatibility` e `review`](CASES.md) para comparar dispositivos e consultar as 12 ocorrências
+registradas. Em caso de conflito direto na mesma situação, prevalece a regra constitucional.
+A análise cobre as regras modeladas.
+
 ## Regras executáveis e raciocínio em Lean
 
 Examine a proposta de acordo de não persecução penal, a substituição da pena, o saldo na conversão
@@ -179,7 +186,7 @@ cada um com sua evidência e sua origem, e um corpus que qualquer um pode pesqui
 
 ## Como usar
 
-Compilar (Lean 4.23, sem Mathlib; cerca de meio minuto):
+Compilar (Lean 4.23, sem Mathlib):
 
 ```sh
 lake build BrPenal
@@ -321,8 +328,7 @@ sh tools/build-all.sh     # analisar, resolver, gerar, compilar, procurar sorry,
 
 Nenhuma prova usa `sorry`, `admit` ou `native_decide` (`tools/no_sorry.py`); `tools/axioms.lean` lista os axiomas de
 cada teorema principal: as verificações do núcleo (`decide +kernel`) não usam nenhum ou só `propext`, as provas
-aritméticas (`omega`) os axiomas padrão do Lean, `propext`, `Quot.sound` e `Classical.choice`. Uma compilação do zero leva
-cerca de meio minuto e 3,3 GB. As leituras não são refeitas pela compilação: o que produziram são dados (`review/`). Passo
+aritméticas (`omega`) os axiomas padrão do Lean, `propext`, `Quot.sound` e `Classical.choice`. As leituras não são refeitas pela compilação: o que produziram são dados (`review/`). Passo
 a passo: [REPRODUCE.pt-BR.md](REPRODUCE.pt-BR.md).
 
 ## Fontes

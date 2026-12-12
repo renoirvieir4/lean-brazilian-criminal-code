@@ -1,5 +1,4 @@
-import BrPenal.Cases.Source
-import BrPenal.Reasoning
+import BrPenal.Cases.Legality
 import BrPenal.Kernel.Penalty
 
 /-!
@@ -25,10 +24,11 @@ structure Facts where
   record : Option Record := none
   sufficient : Judgment := .pending
   sociallyRecommended : Judgment := .pending
+  ageAtOffense : Option Nat := none
   deriving Repr
 
 inductive Reason where
-  | negligence | term | violence | record | sameOffense | socialAssessment | sufficiency
+  | offenseAge | negligence | term | violence | record | sameOffense | socialAssessment | sufficiency
   deriving Repr, DecidableEq
 
 inductive Forms where
@@ -48,7 +48,8 @@ def history (c : Facts) : Check Reason :=
   | some .differentIntentional => judgment .socialAssessment c.sociallyRecommended
 
 def eligible (c : Facts) : Check Reason :=
-  requireAll [offense c, history c, judgment .sufficiency c.sufficient]
+  requireAll [Legality.age .offenseAge c.ageAtOffense, offense c, history c,
+    judgment .sufficiency c.sufficient]
 
 def forms (c : Facts) : Result Reason Forms :=
   conclude (if c.imposedDays ≤ year then .fineOrOneRestriction
@@ -83,8 +84,9 @@ theorem history_iff (c : Facts) : history c = .ok () ↔
 
 theorem fine_alone_iff (c : Facts) :
     forms c = .ok .fineOrOneRestriction ↔
-      c.imposedDays ≤ year ∧ offense c = .ok () ∧ history c = .ok () ∧ c.sufficient = .affirmed := by
-  by_cases h : c.imposedDays ≤ year <;> simp [forms, h, eligible, requireAll]
+      c.imposedDays ≤ year ∧ BrConst.Guarantees.adult c.ageAtOffense ∧
+      offense c = .ok () ∧ history c = .ok () ∧ c.sufficient = .affirmed := by
+  by_cases h : c.imposedDays ≤ year <;> simp [forms, h, eligible, requireAll, Legality.age_iff]
 
 theorem credit_floor_iff (imposed served : Nat) :
     balance imposed served = 30 ↔ imposed ≤ served + 30 := by

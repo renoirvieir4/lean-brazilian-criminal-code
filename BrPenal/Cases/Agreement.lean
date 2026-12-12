@@ -1,5 +1,4 @@
-import BrPenal.Cases.Source
-import BrPenal.Reasoning
+import BrPenal.Cases.Legality
 import BrPenal.Kernel.Penalty
 
 /-!
@@ -15,6 +14,7 @@ namespace BrPenal.Cases.Agreement
 open Reasoning
 
 structure Facts where
+  ageAtOffense : Option Nat := none
   adjustedMinimumDays : Option Nat := none
   shouldArchive : Option Bool := none
   formalDetailedConfession : Option Bool := none
@@ -29,7 +29,7 @@ structure Facts where
   deriving Repr
 
 inductive Reason where
-  | minimum | archive | confession | violence | sufficiency | transaction
+  | offenseAge | minimum | archive | confession | violence | sufficiency | transaction
   | recidivism | pattern | insignificance | recentBenefit | protectedContext
   deriving Repr, DecidableEq
 
@@ -42,7 +42,7 @@ def history (c : Facts) : Check Reason :=
     (judgment .insignificance c.insignificantPriorOffenses)
 
 def conditions (c : Facts) : List (Check Reason) :=
-  [minimum c.adjustedMinimumDays, absent .archive c.shouldArchive,
+  [Legality.age .offenseAge c.ageAtOffense, minimum c.adjustedMinimumDays, absent .archive c.shouldArchive,
    fact .confession c.formalDetailedConfession, absent .violence c.violenceOrGraveThreat,
    judgment .sufficiency c.necessaryAndSufficient, absent .transaction c.transactionAvailable,
    history c, absent .recentBenefit c.priorBenefitWithinFiveYears,
@@ -76,13 +76,14 @@ theorem unadjusted_iff (s : Sanction) :
   simp [minimum, anppPena]
 
 theorem propose_iff (c : Facts) : propose c = .ok .permission ↔
+    BrConst.Guarantees.adult c.ageAtOffense ∧
     (∃ n, c.adjustedMinimumDays = some n ∧ n < 4 * year) ∧
     c.shouldArchive = some false ∧ c.formalDetailedConfession = some true ∧
     c.violenceOrGraveThreat = some false ∧ c.necessaryAndSufficient = .affirmed ∧
     c.transactionAvailable = some false ∧ history c = .ok () ∧
     c.priorBenefitWithinFiveYears = some false ∧ c.domesticOrGenderBar = some false := by
   cases h : c.adjustedMinimumDays <;>
-    simp [propose, conditions, requireAll, minimum, h]
+    simp [propose, conditions, requireAll, minimum, Legality.age_iff, h]
 
 theorem recent_benefit_blocks (c : Facts) (h : c.priorBenefitWithinFiveYears = some true) :
     ∃ why, propose c = .blocked why := by
