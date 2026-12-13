@@ -1,5 +1,7 @@
 # Lean Brazilian Criminal Code
 
+[![Lean CI](https://github.com/renoirvieir4/lean-brazilian-criminal-code/actions/workflows/lean.yml/badge.svg?branch=main&event=push)](https://github.com/renoirvieir4/lean-brazilian-criminal-code/actions/workflows/lean.yml)
+
 **O Código Penal brasileiro e as leis de crimes de colarinho branco em Lean.** The Brazilian Criminal Code (Decreto-Lei
 nº 2.848, de 7 de dezembro de 1940) and the laws on white-collar, financial and money-laundering crime, written in
 Lean 4, so a proof checker can check what the law says about itself and find where it fails.
